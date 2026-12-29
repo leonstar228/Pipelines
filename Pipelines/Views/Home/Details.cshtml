@@ -1,0 +1,64 @@
+@model DetailsPage
+@{
+    var i = Model.Incident;
+    ViewData["Title"] = $"Інцидент #{i.Id:D4}";
+}
+<a asp-action="Index" class="back"><svg><use href="/icons.svg#left"/></svg>Усі інциденти</a>
+<div class="heading row"><h1>Інцидент #@i.Id.ToString("D4")</h1><partial name="_State" model="i.Status" /></div>
+<div asp-validation-summary="All" role="alert"></div>
+<div class="detail-grid">
+    <article class="panel padded">
+        <h2>@i.Title</h2>
+        <p class="description">@i.Description</p>
+        <dl>
+            <dt>Категорія</dt><dd>@i.Category</dd>
+            <dt>Пріоритет</dt><dd><partial name="_Priority" model="i.Priority" /></dd>
+            <dt>Заявник</dt><dd>@i.ReporterName<small>@i.ReporterEmail</small></dd>
+            <dt>Виконавець</dt><dd><partial name="_Person" model="@(i.AssignedTo ?? string.Empty)" /></dd>
+            <dt>Створено</dt><dd>@i.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+            @if (i.ClosedAt is { } closed)
+            {
+                <dt>Закрито</dt><dd>@closed.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+            }
+        </dl>
+        @if (i.Comment != null)
+        {
+            <h3>@(i.Status == "Closed" ? "Рішення" : "Коментар")</h3>
+            <p class="description">@i.Comment</p>
+        }
+    </article>
+    @if (i.Status != "Closed")
+    {
+        <div class="stack">
+            <form asp-action="AssignIncident" method="post" class="panel padded stack">
+                <h2>Призначити виконавця</h2>
+                <input type="hidden" name="Id" value="@i.Id" />
+                <select name="AssignedTo" aria-label="Працівник" required>
+                    <option value="">Виберіть працівника</option>
+                    @foreach (var name in Model.Employees)
+                    {
+                        <option value="@name" selected="@(name == i.AssignedTo)">@name</option>
+                    }
+                </select>
+                <div class="row"><a asp-action="Employees">Додати працівника</a><button class="primary">Призначити</button></div>
+            </form>
+            <form asp-action="UpdateStatus" method="post" class="panel padded stack">
+                <h2>Оновити статус</h2>
+                <input type="hidden" name="Id" value="@i.Id" />
+                <select name="Status" aria-label="Статус">
+                    <option value="New" selected="@(i.Status == "New")">Новий</option>
+                    <option value="InProgress" selected="@(i.Status == "InProgress")">У роботі</option>
+                </select>
+                <textarea name="Comment" placeholder="Коментар (необов’язково)" aria-label="Коментар" maxlength="2000" rows="2">@i.Comment</textarea>
+                <button>Зберегти зміни</button>
+            </form>
+            <form asp-action="CloseIncident" method="post" class="panel padded stack">
+                <h2>Закрити інцидент</h2>
+                <input type="hidden" name="Id" value="@i.Id" />
+                <label>Рішення<textarea name="Comment" required maxlength="2000" rows="3" placeholder="Як вирішили проблему?"></textarea></label>
+                <small>Після закриття редагування буде недоступне.</small>
+                <button class="success"><svg><use href="/icons.svg#Closed"/></svg>Закрити інцидент</button>
+            </form>
+        </div>
+    }
+</div>

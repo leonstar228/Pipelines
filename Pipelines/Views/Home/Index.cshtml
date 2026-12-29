@@ -1,0 +1,90 @@
+@model IncidentIndex
+@{
+    ViewData["Title"] = "Інциденти";
+    var f = Model.Filter;
+    string? ListUrl(string? status, int page = 1) => Url.Action("Index",
+        new { f.Search, f.Priority, f.Category, f.AssignedTo, status, page });
+}
+<div class="row heading">
+    <h1>Інциденти</h1>
+    <a class="button primary" asp-action="Create"><svg><use href="/icons.svg#plus"/></svg>Створити інцидент</a>
+</div>
+<div class="stats">
+    @foreach (var key in Model.Counts.Keys.OrderByDescending(k => k == "All"))
+    {
+        var status = key == "All" ? null : key;
+        <a class="stat @key" href="@ListUrl(status)" aria-current="@(f.Status == status ? "true" : null)">
+            <div><span>@(status == null ? "Усього інцидентів" : Catalog.Statuses[key])</span><strong>@Model.Counts[key]</strong></div>
+            <span class="stat-icon"><svg><use href="/icons.svg#@key"/></svg></span>
+        </a>
+    }
+</div>
+<section class="panel registry">
+    <form method="get" asp-action="Index" class="filters" role="search">
+        @if (f.Status != null) { <input type="hidden" name="Status" value="@f.Status" /> }
+        <div class="search">
+            <input type="search" name="Search" value="@f.Search" placeholder="Пошук за номером, назвою або заявником" aria-label="Пошук інцидентів" />
+            <button type="submit" title="Знайти" aria-label="Знайти"><svg><use href="/icons.svg#search"/></svg></button>
+        </div>
+        <select name="Category" aria-label="Категорія">
+            <option value="">Усі категорії</option>
+            @foreach (var category in Catalog.Categories)
+            {
+                <option selected="@(category == f.Category)">@category</option>
+            }
+        </select>
+        <select name="Priority" aria-label="Пріоритет">
+            <option value="">Усі пріоритети</option>
+            @foreach (var (key, value) in Catalog.Priorities)
+            {
+                <option value="@key" selected="@(key == f.Priority)">@value</option>
+            }
+        </select>
+        <select name="AssignedTo" aria-label="Виконавець">
+            <option value="">Усі виконавці</option>
+            <option value="—" selected="@(f.AssignedTo == "—")">Не призначено</option>
+            @foreach (var name in Model.Employees)
+            {
+                <option value="@name" selected="@(name == f.AssignedTo)">@name</option>
+            }
+        </select>
+        <a class="icon-button" asp-action="Index" title="Скинути фільтри" aria-label="Скинути фільтри"><svg><use href="/icons.svg#reset"/></svg></a>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="blank"><h2>Інцидентів не знайдено</h2><a asp-action="Index">Скинути фільтри</a> або <a asp-action="Create">створити інцидент</a></div>
+    }
+    else
+    {
+        <div class="scroll">
+            <table class="incidents">
+                <thead><tr><th>ID</th><th>Інцидент</th><th>Статус</th><th>Пріоритет</th><th>Виконавець</th><th aria-sort="descending">Створено <svg><use href="/icons.svg#sort"/></svg></th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr data-link>
+                            <td class="number">#@i.Id.ToString("D4")</td>
+                            <td><a class="subject" asp-action="Details" asp-route-id="@i.Id">@i.Title</a><small>@i.Category</small></td>
+                            <td><partial name="_State" model="i.Status" /></td>
+                            <td><partial name="_Priority" model="i.Priority" /></td>
+                            <td><partial name="_Person" model="@(i.AssignedTo ?? string.Empty)" /></td>
+                            <td class="timestamp">@i.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")<small>@i.CreatedAt.ToLocalTime().ToString("HH:mm")</small></td>
+                            <td class="arrow"><svg><use href="/icons.svg#right"/></svg></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <footer class="row">
+            <span>Знайдено інцидентів <b>@Model.Total</b></span>
+            <div class="pagination">
+                <a href="@(f.Page > 1 ? ListUrl(f.Status, f.Page - 1) : null)" aria-label="Попередня сторінка"><svg><use href="/icons.svg#left"/></svg></a>
+                @for (var p = Math.Max(1, f.Page - 2); p <= Math.Min(Model.PageCount, f.Page + 2); p++)
+                {
+                    <a href="@ListUrl(f.Status, p)" aria-current="@(p == f.Page ? "page" : null)">@p</a>
+                }
+                <a href="@(f.Page < Model.PageCount ? ListUrl(f.Status, f.Page + 1) : null)" aria-label="Наступна сторінка"><svg><use href="/icons.svg#right"/></svg></a>
+            </div>
+        </footer>
+    }
+</section>

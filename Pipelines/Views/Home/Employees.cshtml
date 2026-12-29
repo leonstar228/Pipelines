@@ -1,0 +1,26 @@
+@model List<EmployeeStats>
+@{ ViewData["Title"] = "Працівники"; }
+<div class="heading row"><h1>Працівники</h1></div>
+<div asp-validation-summary="All" role="alert"></div>
+<section class="panel registry">
+    <form asp-action="AddEmployee" method="post" class="filters">
+        <input name="Name" placeholder="Ім’я та прізвище працівника" aria-label="Ім’я та прізвище працівника" minlength="2" maxlength="100" required />
+        <button class="primary"><svg><use href="/icons.svg#plus"/></svg>Додати працівника</button>
+    </form>
+    <div class="scroll">
+        <table>
+            <thead><tr><th>Працівник</th><th>Усього інцидентів</th><th>Активні</th><th>Закриті</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var person in Model)
+                {
+                    <tr data-link>
+                        <td><partial name="_Person" model="person.Name"/></td>
+                        <td>@person.Total</td><td>@person.Active</td><td>@person.Closed</td>
+                        <td><a asp-action="Index" asp-route-assignedTo="@person.Name">Переглянути інциденти</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0) { <div class="blank">Додайте першого працівника, щоб призначати інциденти.</div> }
+</section>

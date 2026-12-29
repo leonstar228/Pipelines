@@ -1,0 +1,26 @@
+@model List<RequestEntry>
+@{ ViewData["Title"] = "Журнал запитів"; }
+<div class="row heading">
+    <h1>Журнал запитів</h1>
+    <a asp-action="Logs" class="button"><svg><use href="/icons.svg#refresh"/></svg>Оновити</a>
+</div>
+<section class="panel registry">
+    <div class="filters muted">Останні 100 запитів за сьогодні · @DateTime.Now.ToString("dd.MM.yyyy")</div>
+    <div class="scroll">
+        <table>
+            <thead><tr><th>Час</th><th>Метод HTTP</th><th>Шлях запиту</th><th>Код відповіді</th><th>Тривалість</th></tr></thead>
+            <tbody>
+            @foreach (var entry in Model)
+            {
+                <tr>
+                    <td>@entry.Time.ToLocalTime().ToString("HH:mm:ss.fff")</td><td><b>@entry.Method</b></td>
+                    <td><code>@entry.Path</code></td>
+                    <td><span class="badge @(entry.StatusCode >= 400 ? "New" : "Closed")">@entry.StatusCode</span></td>
+                    <td>@entry.ElapsedMs.ToString("F2") мс</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0) { <div class="blank">Поки немає завершених запитів.</div> }
+</section>

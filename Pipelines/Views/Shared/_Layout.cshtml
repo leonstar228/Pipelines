@@ -1,0 +1,53 @@
+@{
+    var current = ViewContext.RouteData.Values["action"]?.ToString();
+    var section = current switch { "Logs" => "Logs", "Employees" or "AddEmployee" => "Employees", _ => "Index" };
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Deskline</title>
+    <link rel="icon" href="~/logo.svg" />
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+    <script defer src="~/site.js" asp-append-version="true"></script>
+</head>
+<body>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" asp-action="Index"><img alt="" src="~/logo.svg" width="34" height="34" />Deskline</a>
+            <nav aria-label="Основна навігація">
+                @foreach (var (action, icon, label) in new[] { ("Index","inbox","Інциденти"), ("Employees","users","Працівники"), ("Logs","logs","Журнал запитів") })
+                {
+                    <a asp-action="@action" aria-current="@(section == action ? "page" : null)">
+                        <svg><use href="/icons.svg#@icon"/></svg>@label
+                    </a>
+                }
+            </nav>
+            <button class="help" type="button" data-open="guide" aria-label="Довідка" title="Довідка">
+                <svg><use href="/icons.svg#help"/></svg>
+            </button>
+            <span class="profile" title="Адміністратор">АД</span>
+        </div>
+    </header>
+    <main class="wrap">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="notice" role="status"><svg><use href="/icons.svg#Closed"/></svg>@message</div>
+        }
+        @RenderBody()
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog" class="row">
+            <h2 id="guide-title">Як працювати з інцидентами</h2>
+            <button class="icon-button" aria-label="Закрити"><svg><use href="/icons.svg#x"/></svg></button>
+        </form>
+        <ol>
+            <li>Створіть інцидент і заповніть дані заявника.</li>
+            <li>Відкрийте інцидент зі списку. Виберіть виконавця та натисніть «Призначити». Додати людину можна на вкладці «Працівники».</li>
+            <li>Оновлюйте статус і коментар під час роботи. Для закриття опишіть рішення та підтвердьте закриття. Після цього запис доступний лише для перегляду.</li>
+        </ol>
+        <p>Щоб відфільтрувати список за статусом, натисніть відповідну картку над таблицею.</p>
+    </dialog>
+</body>
+</html>

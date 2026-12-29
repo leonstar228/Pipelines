@@ -1,0 +1,30 @@
+@model CreateIncidentDto
+@{ ViewData["Title"] = "Створити інцидент"; }
+<div class="narrow">
+    <a class="back" asp-action="Index"><svg><use href="/icons.svg#left"/></svg>Усі інциденти</a>
+    <h1>Створити інцидент</h1>
+    <form method="post" asp-action="Create" class="panel padded stack">
+        <label>Назва інциденту<input asp-for="Title" placeholder="Коротко опишіть проблему" required maxlength="150" /><span asp-validation-for="Title"></span></label>
+        <div class="pair">
+            <label>Категорія
+                <select asp-for="Category" required>
+                    <option value="">Виберіть категорію</option>
+                    @foreach (var category in Catalog.Categories) { <option value="@category">@category</option> }
+                </select>
+                <span asp-validation-for="Category"></span>
+            </label>
+            <label>Пріоритет
+                <select asp-for="Priority" required>
+                    @foreach (var (key, value) in Catalog.Priorities) { <option value="@key">@value</option> }
+                </select>
+                <span asp-validation-for="Priority"></span>
+            </label>
+        </div>
+        <label>Опис<textarea asp-for="Description" required rows="5" maxlength="4000" placeholder="Що сталося та за яких обставин?"></textarea><span asp-validation-for="Description"></span></label>
+        <div class="pair">
+            <label>Ім’я заявника<input asp-for="ReporterName" required maxlength="100" autocomplete="name" /><span asp-validation-for="ReporterName"></span></label>
+            <label>Електронна пошта<input asp-for="ReporterEmail" required maxlength="254" type="email" autocomplete="email" /><span asp-validation-for="ReporterEmail"></span></label>
+        </div>
+        <div class="actions"><a class="button" asp-action="Index">Скасувати</a><button class="primary">Створити інцидент</button></div>
+    </form>
+</div>

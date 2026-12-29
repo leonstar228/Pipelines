@@ -1,0 +1,10 @@
+@model string
+@if (string.IsNullOrEmpty(Model))
+{
+    <span class="person muted"><span class="avatar empty"><svg><use href="/icons.svg#person"/></svg></span>Не призначено</span>
+}
+else
+{
+    var initials = string.Concat(Model.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => word[0])).ToUpperInvariant();
+    <span class="person"><span class="avatar tone-@(Model[0] % 5)">@initials</span>@Model</span>
+}
